@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  CalendarDays,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   MapPin,
   MessageCircle,
   Phone,
@@ -19,6 +16,7 @@ import lorenaCentro from "@/assets/lorena-portada.webp";
 import lorenaRetrato from "@/assets/procedimiento1.webp";
 
 import { REVIEWS, type Review } from "@/data/reviews";
+import { appointmentWhatsAppUrl, WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/appointment-whatsapp";
 import {
   Dialog,
   DialogClose,
@@ -41,15 +39,16 @@ const CANONICAL_URL = `${SITE_URL}/`;
 // JPG instead of WebP: WhatsApp, LinkedIn and others don't reliably render WebP previews.
 const SOCIAL_IMAGE_URL = `${SITE_URL}/social-share.jpg`;
 const YEARS_EXPERIENCE = 5;
-const WHATSAPP_PHONE = "573237298148";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}`;
-const N8N_BOOKING_WEBHOOK = import.meta.env["VITE_N8N_BOOKING_WEBHOOK"]?.trim();
 const WA = `${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, quisiera más información sobre sus servicios." })}`;
 const LOCATION =
   "Av. San Francisco, enseguida del ICBF, Edificio Fénix, piso 2, Mocoa, Putumayo, Colombia";
 const MAP_QUERY = encodeURIComponent(`Mg. Lorena Bahos Centro de Belleza Integral, ${LOCATION}`);
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`;
 const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
+
+function updateAppointmentLink(event: MouseEvent<HTMLAnchorElement>, service: string) {
+  event.currentTarget.href = appointmentWhatsAppUrl(service, new Date().getHours());
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -166,289 +165,6 @@ const SERVICES = [
   },
 ];
 
-type AppointmentRequest = {
-  name: string;
-  phone: string;
-  service: string;
-};
-
-function appointmentWhatsAppUrl(request: AppointmentRequest) {
-  const text = [
-    "Hola, Lorena. Quiero solicitar una cita:",
-    `Nombre: ${request.name}`,
-    `Mi WhatsApp: ${request.phone}`,
-    `Servicio: ${request.service}`,
-    "Por favor, pregúntame por nota de voz qué día tiene disponibilidad.",
-  ].join("\n");
-
-  return `${WHATSAPP_URL}?${new URLSearchParams({ text })}`;
-}
-
-function normalizeWhatsAppNumber(value: string) {
-  const input = value.trim();
-  const digits = input.replace(/\D/g, "");
-
-  if (input.startsWith("+") && digits.length >= 8 && digits.length <= 15) {
-    return `+${digits}`;
-  }
-  if (digits.length === 10) return `+57${digits}`;
-  if (digits.startsWith("57") && digits.length === 12) return `+${digits}`;
-
-  return input;
-}
-
-function AppointmentBooking({
-  open,
-  onOpenChange,
-  selectedService,
-  onServiceChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  selectedService: string;
-  onServiceChange: (service: string) => void;
-}) {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [fallbackUrl, setFallbackUrl] = useState("");
-
-  useEffect(() => {
-    if (!open) {
-      setStatus("idle");
-      setFallbackUrl("");
-    }
-  }, [open]);
-
-  async function submitAppointment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const request: AppointmentRequest = {
-      name: String(formData.get("name") ?? "").trim(),
-      phone: normalizeWhatsAppNumber(String(formData.get("phone") ?? "")),
-      service: String(formData.get("service") ?? ""),
-    };
-    const whatsappUrl = appointmentWhatsAppUrl(request);
-
-    if (!N8N_BOOKING_WEBHOOK) {
-      window.location.assign(whatsappUrl);
-      return;
-    }
-
-    setFallbackUrl(whatsappUrl);
-    setStatus("submitting");
-
-    try {
-      const response = await fetch(N8N_BOOKING_WEBHOOK, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...request,
-          type: "booking_intake",
-          requestId: crypto.randomUUID(),
-          channel: "website",
-          whatsappBusiness: WHATSAPP_PHONE,
-          responseMode: "audio",
-          timezone: "America/Bogota",
-          whatsappOptIn: formData.get("whatsappOptIn") === "on",
-          consent: formData.get("consent") === "on",
-          nextAction: "create_pending_booking_then_ask_customer_for_preferred_day_by_voice",
-          submittedAt: new Date().toISOString(),
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`n8n respondió con el estado ${response.status}`);
-      }
-
-      setStatus("success");
-    } catch (error) {
-      console.error("No se pudo enviar la solicitud de cita a n8n.", error);
-      setStatus("error");
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92svh] max-w-5xl overflow-y-auto rounded-[2rem] border border-gold/25 bg-background p-0 shadow-[var(--shadow-soft)] [&>button]:z-10 [&>button]:text-white sm:p-0">
-        <div className="grid overflow-hidden rounded-[2rem] lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="relative overflow-hidden bg-[#24211c] px-8 py-10 text-primary-foreground sm:px-12 sm:py-14">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-gold/15" />
-            <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-gold/15" />
-            <div className="relative">
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-[9px] tracking-[0.18em] uppercase text-gold">
-                <Sparkles className="h-3.5 w-3.5" /> Agenda inteligente
-              </span>
-              <h2 className="mt-8 font-display text-5xl font-light leading-[1.05] sm:text-6xl">
-                Tu próximo
-                <br />
-                momento de <span className="italic text-gold">cuidado.</span>
-              </h2>
-              <p className="mt-6 max-w-sm text-sm leading-7 text-primary-foreground/65">
-                Dinos quién eres y qué tratamiento te interesa. El asistente consultará la agenda y
-                te preguntará por audio qué día prefieres.
-              </p>
-              <div className="mt-10 space-y-5">
-                {[
-                  ["01", "Cuéntanos qué tratamiento quieres"],
-                  ["02", "El asistente pregunta por audio qué día prefieres"],
-                  ["03", "Consulta disponibilidad y reserva contigo"],
-                ].map(([step, description]) => (
-                  <div key={step} className="flex items-center gap-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/35 font-display text-lg italic text-gold">
-                      {step}
-                    </span>
-                    <span className="text-xs leading-5 text-primary-foreground/75">
-                      {description}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-10 flex items-start gap-3 border-t border-white/10 pt-6 text-xs leading-5 text-primary-foreground/60">
-                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-                <p>
-                  La fecha y el horario son preferencias. Tu cita queda confirmada cuando recibas
-                  nuestra respuesta.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-background px-6 py-9 sm:px-10 sm:py-12">
-            <DialogHeader className="mb-7 gap-2 pr-8 text-left">
-              <p className="text-[9px] tracking-[0.22em] uppercase text-gold">
-                Solicitud de valoración
-              </p>
-              <DialogTitle className="font-display text-3xl font-light sm:text-4xl">
-                Diseñemos tu visita.
-              </DialogTitle>
-              <DialogDescription className="text-xs leading-5">
-                El asistente te preguntará por WhatsApp qué día prefieres y revisará las horas
-                disponibles para ese tratamiento.
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={submitAppointment} className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="space-y-2 text-xs">
-                  <span className="font-medium">¿Cómo te llamas?</span>
-                  <input
-                    autoComplete="name"
-                    className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none transition placeholder:text-muted-foreground/60 focus:border-gold focus:ring-2 focus:ring-gold/15"
-                    name="name"
-                    placeholder="Tu nombre"
-                    required
-                  />
-                </label>
-                <label className="space-y-2 text-xs">
-                  <span className="font-medium">Tu número de WhatsApp</span>
-                  <input
-                    autoComplete="tel"
-                    className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none transition placeholder:text-muted-foreground/60 focus:border-gold focus:ring-2 focus:ring-gold/15"
-                    name="phone"
-                    placeholder="+57 300 000 0000"
-                    type="tel"
-                    required
-                  />
-                </label>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-gold/25 bg-secondary/60 px-4 py-3 text-xs">
-                <MessageCircle className="h-4 w-4 shrink-0 text-gold" />
-                <span>El asistente te responderá por WhatsApp con una nota de voz.</span>
-              </div>
-
-              <label className="block space-y-2 text-xs">
-                <span className="font-medium">¿Qué te gustaría hacerte?</span>
-                <select
-                  className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-3 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/15"
-                  name="service"
-                  value={selectedService}
-                  onChange={(event) => onServiceChange(event.target.value)}
-                  required
-                >
-                  <option disabled value="">
-                    Selecciona un tratamiento
-                  </option>
-                  <option value="Valoración personalizada">Quiero orientación / valoración</option>
-                  {SERVICES.map(({ name }) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="flex items-start gap-3 text-[10px] leading-5 text-muted-foreground">
-                <input className="mt-1 accent-[#a5824e]" name="consent" type="checkbox" required />
-                <span>
-                  Autorizo el uso de mis datos para gestionar esta solicitud, según la política de
-                  tratamiento de datos disponible al final de esta página.
-                </span>
-              </label>
-
-              <label className="flex items-start gap-3 text-[10px] leading-5 text-muted-foreground">
-                <input
-                  className="mt-1 accent-[#a5824e]"
-                  name="whatsappOptIn"
-                  type="checkbox"
-                  required
-                />
-                <span>
-                  Acepto recibir por WhatsApp preguntas y actualizaciones sobre esta cita, incluidas
-                  notas de voz. Puedo pedir que detengan los mensajes.
-                </span>
-              </label>
-
-              <button
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-[10px] tracking-[0.14em] uppercase text-primary-foreground transition hover:bg-gold disabled:cursor-wait disabled:opacity-60"
-                type="submit"
-                disabled={status === "submitting"}
-              >
-                {status === "submitting" ? (
-                  "Enviando solicitud…"
-                ) : (
-                  <>
-                    <MessageCircle className="h-4 w-4" />
-                    {N8N_BOOKING_WEBHOOK ? "Solicitar cita" : "Continuar por WhatsApp"}
-                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                  </>
-                )}
-              </button>
-              <p className="flex items-center justify-center gap-2 text-center text-[10px] leading-5 text-muted-foreground">
-                <Check className="h-3.5 w-3.5 shrink-0 text-gold" />
-                {N8N_BOOKING_WEBHOOK
-                  ? "Tu solicitud llegará al sistema de agenda; Lorena te confirmará por WhatsApp."
-                  : "WhatsApp se abrirá con tu solicitud lista. Solo tendrás que enviarla."}
-              </p>
-            </form>
-
-            <div aria-live="polite" className="mt-4 text-center text-xs leading-5">
-              {status === "success" && (
-                <p className="text-green-700">
-                  ¡Solicitud recibida! El asistente continuará la conversación por WhatsApp.
-                </p>
-              )}
-              {status === "error" && (
-                <p className="text-destructive">
-                  No se pudo enviar la solicitud automáticamente.{" "}
-                  <a
-                    className="font-semibold underline underline-offset-2"
-                    href={fallbackUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Continúa por WhatsApp
-                  </a>
-                  .
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>(".reveal");
@@ -511,8 +227,6 @@ function Index() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedService, setSelectedService] = useState<(typeof SERVICES)[number] | null>(null);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [bookingService, setBookingService] = useState("");
   const [activeExperience, setActiveExperience] = useState(0);
   const [isExperienceHovered, setIsExperienceHovered] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
@@ -552,11 +266,6 @@ function Index() {
       return;
     }
     setActiveExperience((current) => (current + direction + REVIEWS.length) % REVIEWS.length);
-  };
-
-  const openBooking = (service = "") => {
-    setBookingService(service);
-    setIsBookingOpen(true);
   };
 
   useEffect(() => {
@@ -655,11 +364,10 @@ function Index() {
             </a>
           </div>
           <a
-            href="#contacto"
-            onClick={(event) => {
-              event.preventDefault();
-              openBooking();
-            }}
+            href={appointmentWhatsAppUrl("Valoración personalizada")}
+            onClick={(event) => updateAppointmentLink(event, "Valoración personalizada")}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-full border border-foreground/20 px-6 py-2.5 text-[11px] tracking-[0.12em] uppercase transition hover:border-gold hover:text-gold"
           >
             Agendar
@@ -688,11 +396,10 @@ function Index() {
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <a
-                href="#contacto"
-                onClick={(event) => {
-                  event.preventDefault();
-                  openBooking();
-                }}
+                href={appointmentWhatsAppUrl("Valoración personalizada")}
+                onClick={(event) => updateAppointmentLink(event, "Valoración personalizada")}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 text-xs tracking-[0.12em] uppercase text-primary-foreground transition hover:bg-gold hover:text-white"
               >
                 Reserva tu valoración{" "}
@@ -1136,7 +843,8 @@ function Index() {
               Agenda tu valoración personalizada con Lorena y descubre el cuidado hecho a tu medida.
             </p>
             <a
-              href={WA}
+              href={appointmentWhatsAppUrl("Valoración personalizada")}
+              onClick={(event) => updateAppointmentLink(event, "Valoración personalizada")}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-9 inline-flex items-center gap-3 rounded-full bg-primary-foreground px-8 py-4 text-xs tracking-[0.12em] uppercase text-primary transition hover:bg-gold hover:text-white"
@@ -1159,13 +867,6 @@ function Index() {
           </div>
         </section>
       </main>
-
-      <AppointmentBooking
-        open={isBookingOpen}
-        onOpenChange={setIsBookingOpen}
-        selectedService={bookingService}
-        onServiceChange={setBookingService}
-      />
 
       <Dialog
         open={selectedService !== null}
@@ -1196,18 +897,16 @@ function Index() {
                   Escríbenos para conocer los detalles y coordinar una valoración personalizada.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const serviceName = selectedService.name;
-                  setSelectedService(null);
-                  openBooking(serviceName);
-                }}
+              <a
+                href={appointmentWhatsAppUrl(selectedService.name)}
+                onClick={(event) => updateAppointmentLink(event, selectedService.name)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-[10px] tracking-[0.14em] uppercase text-primary-foreground transition hover:bg-gold"
               >
                 <MessageCircle className="h-4 w-4" /> Agendar este servicio{" "}
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </a>
               <DialogClose className="mt-5 text-center text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
                 Seguir explorando
               </DialogClose>

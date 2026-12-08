@@ -30,27 +30,18 @@ changes, update the sitemap URL in `robots.txt` and the canonical URL in `sitema
 and submit `https://mglorenabahos.netlify.app/sitemap.xml`. Discovery and indexing are controlled
 by search engines and are not guaranteed by these files alone.
 
-## Agenda por WhatsApp y n8n
+## Agenda por WhatsApp
 
-El formulario de citas envía las solicitudes al webhook de n8n cuando se configura
-`VITE_N8N_BOOKING_WEBHOOK`. Para probar n8n localmente, define la variable en
-`.env.development.local` y reinicia el servidor de desarrollo. Este archivo es local y no se incluye
-en Git ni en el build de producción. Para producción, configura `VITE_N8N_BOOKING_WEBHOOK` con la
-URL HTTPS pública del nodo Webhook en el entorno de build/despliegue. La URL es pública en el
-navegador: no pongas tokens ni credenciales en variables `VITE_`.
+Los botones de agendamiento abren WhatsApp con un mensaje listo para enviar al número
+**+57 323 729 8148**. Al agendar desde un tratamiento, el mensaje incluye el servicio elegido;
+los botones generales solicitan una valoración personalizada. El saludo se adapta a la hora local
+del dispositivo. La cita se coordina y confirma directamente por WhatsApp.
 
-El formulario se abre en un modal desde **Agendar** y envía `type`, `channel`, `name`, `phone`,
-`service`, `date`, `schedule`, `responseMode: "audio"`, `notes`, `whatsappBusiness`,
-`whatsappOptIn`, `timezone`, `consent` y `submittedAt`. Configura n8n para validar la solicitud,
-registrar la autorización, consultar horarios/duración en Supabase y responder con una pregunta de
-voz o una confirmación hablada. Confirma la cita solo después de reservar un horario real. El webhook
-responde HTTP 2xx al recibir la solicitud; eso significa "solicitud recibida", no "cita confirmada".
+### Integración experimental con n8n y Supabase
 
-Sin webhook configurado, el formulario prepara la solicitud y abre WhatsApp para que la persona la
-envíe manualmente. El número de prueba configurado es **+57 318 549 1295**. No se incluye un token
-ni credenciales de WhatsApp porque deben pertenecer a la cuenta e instancia n8n del negocio.
-
-### Base Supabase y asistente de voz
+La agenda inteligente está en pruebas y no está conectada a la página, aunque se configure
+`VITE_N8N_BOOKING_WEBHOOK`. Las migraciones y las notas siguientes se conservan para su desarrollo
+posterior. No se deben poner tokens ni credenciales en variables `VITE_`.
 
 La migración base `supabase/migrations/20261028000000_whatsapp_appointments.sql` crea las tablas de
 solicitudes, conversaciones, mensajes y bloqueos para el proyecto Supabase `ufafxadeptrgppvzvsyd`.
@@ -62,7 +53,7 @@ que nunca se debe poner en el navegador ni en una variable `VITE_`. Las tablas t
 y acceso de cliente revocado.
 
 La tabla `appointments` solo permite citas confirmadas con intervalo horario asignado y bloquea
-reservas solapadas en la base de datos. El agente debe tratar la fecha del formulario como
+reservas solapadas en la base de datos. El agente debe tratar la fecha solicitada como
 preferencia, consultar `appointment_business_hours`, `appointment_services` y `blocked_times`,
 ofrecer alternativas disponibles y asignar `slot_start`/`slot_end` al confirmar. Los horarios y
 duraciones son una propuesta inicial editable por el negocio: lunes a viernes de 08:00 a 12:00 y de
@@ -85,7 +76,7 @@ WhatsApp. Una secuencia recomendada:
 4. Consulta citas, intervalos, servicios y disponibilidad en Supabase. Si faltan datos, pregunta en
    audio por el nombre, servicio, fecha u horario; ofrece horas reales libres y espera la elección
    explícita del cliente antes de confirmar. Guarda el mensaje entrante y el estado de la conversación.
-5. El formulario envía `responseMode: "audio"`: genera la respuesta con TTS. Para enviar una nota
+5. Si se solicita `responseMode: "audio"`, genera la respuesta con TTS. Para enviar una nota
    de voz por Twilio, aloja el audio generado en una URL HTTPS accesible por Twilio y envíala como
    `MediaUrl`. Mantén el audio breve y envía la respuesta de texto equivalente si falla la generación.
 6. Envía con Twilio Programmable Messaging y guarda el mensaje saliente y su estado en
@@ -97,6 +88,6 @@ como credenciales cifradas de n8n. Para que Twilio llame al webhook entrante, n8
 HTTPS pública; `localhost` solo sirve para solicitudes salientes desde el navegador de este equipo.
 Respeta `whatsapp_opt_in` y las reglas de ventana de conversación/plantillas de WhatsApp de Twilio;
 el consentimiento para tratar datos no sustituye el consentimiento para recibir mensajes.
-El formulario actual envía solicitudes web, pero el flujo inbound, la transcripción, la voz
-sintetizada y la escritura remota en Supabase requieren configurar las credenciales/nodos de n8n y
-aplicar la migración en el proyecto.
+La integración requerirá implementar nuevamente el envío de solicitudes desde la página y configurar
+el flujo inbound, la transcripción, la voz sintetizada y la escritura remota en Supabase, además de
+las credenciales y migraciones correspondientes.
