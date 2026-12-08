@@ -1,55 +1,50 @@
+import lesdyPhoto1 from "@/assets/lesdy-experience-1.jpg";
+import lesdyPhoto2 from "@/assets/lesdy-experience-2.jpg";
+import lesdyPhoto3 from "@/assets/lesdy-experience-3.jpg";
+import lesdyPhoto4 from "@/assets/lesdy-experience-4.jpg";
+
 export type Review = {
   author: string;
   treatment: string;
   title: string;
+  summary: string;
   text: string;
-  image: string;
-  imageAlt: string;
-  illustrative: boolean;
+  photos?: { src: string; alt: string }[];
 };
 
-// Temporal placeholder reviews using external real-woman photos while approval is pending.
 export const REVIEWS: Review[] = [
   {
-    author: "María P.",
-    treatment: "Limpieza facial profesional",
-    title: "Piel más luminosa",
-    text: "La atención fue muy cercana y me explicó todo con calma. Mi piel se siente más fresca, suave y con mejor luminosidad desde la primera visita.",
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Mujer sonriente con piel luminosa y natural",
-    illustrative: true,
+    author: "Lesdy",
+    treatment: "Tratamiento especializado para el melasma",
+    title: "Volví a ver mi rostro sin manchas",
+    summary:
+      "Durante años probé cremas y tratamientos sin ver cambios. En el Centro de Belleza Integral de Lorena recibí atención profesional y hoy me siento feliz de ver mi rostro más iluminado.",
+    text: "Por muchos años tuve manchas. Utilicé cremas y tratamientos, pero seguían ahí. Un día llegué al lugar indicado: el Centro de Belleza Integral de Lorena Bahos. Gracias a su profesionalismo y atención, pude volver a ver mi rostro sin manchas, iluminado, y a quererme cada día más.",
+    photos: [
+      {
+        src: lesdyPhoto1,
+        alt: "Manchas en la piel del rostro de Lesdy, fotografía de su experiencia",
+      },
+      {
+        src: lesdyPhoto2,
+        alt: "Detalle de las manchas faciales de Lesdy, fotografía de su experiencia",
+      },
+      {
+        src: lesdyPhoto3,
+        alt: "Manchas faciales de Lesdy vistas desde otro ángulo",
+      },
+      {
+        src: lesdyPhoto4,
+        alt: "Retrato de Lesdy, clienta que comparte su experiencia",
+      },
+    ],
   },
   {
-    author: "Daniela R.",
-    treatment: "Tratamiento facial personalizado",
-    title: "Confianza total",
-    text: "Me encantó el trato personalizado. Sentí que realmente escucharon mis necesidades y el resultado se ve muy natural y cuidado.",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Retrato de mujer con una sonrisa natural y expresión tranquila",
-    illustrative: true,
-  },
-  {
-    author: "Valentina C.",
-    treatment: "Hidratación y brillo",
-    title: "Un espacio muy agradable",
-    text: "El ambiente es muy acogedor y la atención es excelente. Vi un cambio visible en la hidratación y el brillo de mi rostro.",
-    image:
-      "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Mujer con estilo natural y piel radiante en primer plano",
-    illustrative: true,
-  },
-  {
-    author: "Sofía L.",
-    treatment: "Cuidado integral de la piel",
-    title: "Resultado muy natural",
-    text: "La recomendación fue muy acertada para mi tipo de piel. Todo el proceso fue amable, claro y con resultados que se sienten y se ven.",
-    image:
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Mujer de perfil con maquillaje natural y mirada relajada",
-    illustrative: true,
+    author: "Lizette Cuaran",
+    treatment: "Limpieza facial y cuidado de la piel",
+    title: "Ahora me siento muy feliz",
+    summary:
+      "Tras años con manchas y una marca en el pómulo, una limpieza facial y los productos recomendados ayudaron a que mi piel se vea más humectada. Ahora me siento muy feliz.",
+    text: "Llevaba 3 años con manchas en mi rostro que hacían que mi piel se viera sin brillo, apagada y triste. Además, después de una caída en moto, tenía una mancha muy notoria en el pómulo que me preocupaba mucho. Conocí el Centro de Belleza Integral de Lorena Bahos. Primero me realizó una limpieza facial y luego me recomendó unos productos maravillosos que me han ayudado a aclarar mi rostro y a tener la piel más humectada. Ahora me siento muy feliz. Recomiendo sus tratamientos y productos.",
   },
 ];
-
-export const REAL_REVIEW_COUNT = REVIEWS.filter((review) => !review.illustrative).length;

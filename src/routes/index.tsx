@@ -1,23 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  CalendarDays,
+  Check,
   ChevronLeft,
   ChevronRight,
-  HeartHandshake,
+  Clock3,
   MapPin,
   MessageCircle,
   Phone,
   Quote,
-  Users,
+  Sparkles,
 } from "lucide-react";
 import lorenaCentro from "@/assets/lorena-portada.webp";
 import lorenaRetrato from "@/assets/procedimiento1.webp";
-import lorenaequipo from "@/assets/lorena-equipo.webp";
 
-import { REVIEWS } from "@/data/reviews";
+import { REVIEWS, type Review } from "@/data/reviews";
 import {
   Dialog,
   DialogClose,
@@ -30,7 +31,7 @@ import {
 
 const TITLE = "Mg. Lorena Bahos | Rejuvenecimiento Facial y Estética en Mocoa, Putumayo";
 const DESC =
-  "Academia y Centro de Belleza Integral en Mocoa. Levantamiento de párpados, hidratación profunda, tratamiento de melasma, eliminación de tatuajes con láser sin dolor y sueroterapia.";
+  "Centro de Belleza Integral en Mocoa. Cuidado facial, melasma, rejuvenecimiento con plasma, tecnología láser, tratamientos capilares y atención personalizada.";
 // Open Graph crawlers require absolute URLs, so fall back to the production domain.
 const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://mglorenabahos.netlify.app").replace(
   /\/+$/,
@@ -40,18 +41,15 @@ const CANONICAL_URL = `${SITE_URL}/`;
 // JPG instead of WebP: WhatsApp, LinkedIn and others don't reliably render WebP previews.
 const SOCIAL_IMAGE_URL = `${SITE_URL}/social-share.jpg`;
 const YEARS_EXPERIENCE = 5;
-const WHATSAPP_URL = "https://wa.me/573237298148";
+const WHATSAPP_PHONE = "573237298148";
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}`;
+const N8N_BOOKING_WEBHOOK = import.meta.env["VITE_N8N_BOOKING_WEBHOOK"]?.trim();
 const WA = `${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, quisiera más información sobre sus servicios." })}`;
 const LOCATION =
   "Av. San Francisco, enseguida del ICBF, Edificio Fénix, piso 2, Mocoa, Putumayo, Colombia";
 const MAP_QUERY = encodeURIComponent(`Mg. Lorena Bahos Centro de Belleza Integral, ${LOCATION}`);
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`;
 const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
-
-function serviceWhatsAppUrl(serviceName: string) {
-  const text = `Hola, Lorena. Quisiera agendar el servicio de ${serviceName}. ¿Podrías darme más información y ayudarme a reservar?`;
-  return `${WHATSAPP_URL}?${new URLSearchParams({ text })}`;
-}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -121,42 +119,335 @@ export const Route = createFileRoute("/")({
 
 const SERVICES = [
   {
-    name: "Levantamiento de párpados",
-    desc: "Mirada renovada y luminosa sin cirugía, con tecnología de plasma de precisión.",
+    name: "Limpieza facial profunda e hidratación",
+    eyebrow: "Cuidado facial especializado",
+    desc: "Un tratamiento diseñado para eliminar impurezas, favorecer la renovación de la piel y proporcionar una hidratación profunda, dejando el rostro fresco, suave y luminoso.",
   },
   {
-    name: "Hidratación profunda de piel",
-    desc: "Devuelve firmeza, suavidad y un brillo natural a tu rostro desde las capas internas.",
+    name: "Tratamiento especializado para el melasma",
+    eyebrow: "Cuidado avanzado para pieles con manchas",
+    desc: "Un abordaje personalizado para el cuidado de la piel con hiperpigmentación, orientado a mejorar la apariencia de las manchas y favorecer un tono cutáneo más uniforme y luminoso.",
   },
   {
-    name: "Hidratación y revitalización labial",
-    desc: "Labios más definidos, suaves y llenos de vida con un acabado natural.",
+    name: "Rejuvenecimiento facial con Jato de Plasma",
+    eyebrow: "Innovación brasileña al servicio de tu belleza",
+    desc: "Tecnología de origen brasileño que incorpora innovación y precisión en los tratamientos estéticos. Un procedimiento especializado orientado al cuidado de la piel y la mejoría de su apariencia, mediante un protocolo personalizado según las necesidades de cada paciente.",
   },
   {
-    name: "Terapia regenerativa",
-    desc: "Estimula la renovación celular para una piel visiblemente más joven.",
+    name: "Rejuvenecimiento y tensado de párpados",
+    eyebrow: "Tecnología avanzada para una mirada rejuvenecida",
+    desc: "Tecnología brasileña aplicada al cuidado del contorno ocular mediante un procedimiento no quirúrgico, orientado a favorecer la retracción cutánea y mejorar la apariencia de la piel de los párpados, estimulando los procesos naturales de reparación y regeneración cutánea.",
   },
   {
-    name: "Tratamiento de melasma",
-    desc: "Protocolos personalizados para unificar el tono y reducir manchas.",
-  },
-  {
-    name: "Eliminación de señales",
-    desc: "Retiro seguro de lunares, verrugas y pequeñas marcas en la piel.",
+    name: "Eliminación de lesiones cutáneas",
+    eyebrow:
+      "Tecnología brasileña y cuidado especializado para una piel de apariencia más uniforme, limpia y saludable",
+    desc: "Un procedimiento especializado con tecnología brasileña, orientado al tratamiento de determinadas lesiones cutáneas benignas, como verrugas y acrocordones, para favorecer una apariencia más uniforme y cuidada de la piel.",
   },
   {
     name: "Eliminación de tatuajes y micropigmentación",
-    desc: "Tecnología láser sin dolor para borrar tinta de forma progresiva y segura.",
+    eyebrow: "Tecnología láser para una nueva versión de tu piel",
+    desc: "Recupera la naturalidad de tu piel con tecnología láser Omer Smart de nanosegundos. Un procedimiento especializado diseñado para tratar pigmentos de tatuajes y micropigmentaciones de cejas, mediante parámetros personalizados según el tipo, color y profundidad del pigmento.",
   },
   {
-    name: "Aclaramiento íntimo",
-    desc: "Tratamiento delicado y discreto para unificar el tono de zonas sensibles.",
+    name: "Hidratación y pigmentación semipermanente de labios",
+    eyebrow: "El arte de unos labios naturalmente bellos",
+    desc: "Un tratamiento especializado que combina cuidado, revitalización y pigmentación semipermanente para realzar el tono natural de tus labios, aportar una apariencia fresca y armoniosa y destacar su belleza con un acabado delicado y natural.",
   },
   {
-    name: "Sueroterapia",
-    desc: "Vitaminas y antioxidantes que revitalizan tu cuerpo y tu piel desde adentro.",
+    name: "Aclaramiento íntimo con tecnología láser",
+    eyebrow: "Belleza y bienestar íntimo",
+    desc: "Un tratamiento especializado con tecnología láser de nanosegundos, orientado a mejorar la apariencia de la pigmentación en zonas íntimas externas, mediante parámetros personalizados según las características y necesidades de cada piel.",
+  },
+  {
+    name: "Regeneración y revitalización capilar",
+    eyebrow: "La ciencia detrás de un cabello saludable",
+    desc: "Un enfoque personalizado para el cuidado del cuero cabelludo y la salud capilar, orientado a fortalecer el cabello, mejorar sus condiciones de crecimiento y favorecer su vitalidad mediante protocolos especializados según las necesidades de cada paciente.",
   },
 ];
+
+type AppointmentRequest = {
+  name: string;
+  phone: string;
+  service: string;
+};
+
+function appointmentWhatsAppUrl(request: AppointmentRequest) {
+  const text = [
+    "Hola, Lorena. Quiero solicitar una cita:",
+    `Nombre: ${request.name}`,
+    `Mi WhatsApp: ${request.phone}`,
+    `Servicio: ${request.service}`,
+    "Por favor, pregúntame por nota de voz qué día tiene disponibilidad.",
+  ].join("\n");
+
+  return `${WHATSAPP_URL}?${new URLSearchParams({ text })}`;
+}
+
+function normalizeWhatsAppNumber(value: string) {
+  const input = value.trim();
+  const digits = input.replace(/\D/g, "");
+
+  if (input.startsWith("+") && digits.length >= 8 && digits.length <= 15) {
+    return `+${digits}`;
+  }
+  if (digits.length === 10) return `+57${digits}`;
+  if (digits.startsWith("57") && digits.length === 12) return `+${digits}`;
+
+  return input;
+}
+
+function AppointmentBooking({
+  open,
+  onOpenChange,
+  selectedService,
+  onServiceChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  selectedService: string;
+  onServiceChange: (service: string) => void;
+}) {
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [fallbackUrl, setFallbackUrl] = useState("");
+
+  useEffect(() => {
+    if (!open) {
+      setStatus("idle");
+      setFallbackUrl("");
+    }
+  }, [open]);
+
+  async function submitAppointment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const request: AppointmentRequest = {
+      name: String(formData.get("name") ?? "").trim(),
+      phone: normalizeWhatsAppNumber(String(formData.get("phone") ?? "")),
+      service: String(formData.get("service") ?? ""),
+    };
+    const whatsappUrl = appointmentWhatsAppUrl(request);
+
+    if (!N8N_BOOKING_WEBHOOK) {
+      window.location.assign(whatsappUrl);
+      return;
+    }
+
+    setFallbackUrl(whatsappUrl);
+    setStatus("submitting");
+
+    try {
+      const response = await fetch(N8N_BOOKING_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...request,
+          type: "booking_intake",
+          requestId: crypto.randomUUID(),
+          channel: "website",
+          whatsappBusiness: WHATSAPP_PHONE,
+          responseMode: "audio",
+          timezone: "America/Bogota",
+          whatsappOptIn: formData.get("whatsappOptIn") === "on",
+          consent: formData.get("consent") === "on",
+          nextAction: "create_pending_booking_then_ask_customer_for_preferred_day_by_voice",
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`n8n respondió con el estado ${response.status}`);
+      }
+
+      setStatus("success");
+    } catch (error) {
+      console.error("No se pudo enviar la solicitud de cita a n8n.", error);
+      setStatus("error");
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92svh] max-w-5xl overflow-y-auto rounded-[2rem] border border-gold/25 bg-background p-0 shadow-[var(--shadow-soft)] [&>button]:z-10 [&>button]:text-white sm:p-0">
+        <div className="grid overflow-hidden rounded-[2rem] lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="relative overflow-hidden bg-[#24211c] px-8 py-10 text-primary-foreground sm:px-12 sm:py-14">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-gold/15" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-gold/15" />
+            <div className="relative">
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-[9px] tracking-[0.18em] uppercase text-gold">
+                <Sparkles className="h-3.5 w-3.5" /> Agenda inteligente
+              </span>
+              <h2 className="mt-8 font-display text-5xl font-light leading-[1.05] sm:text-6xl">
+                Tu próximo
+                <br />
+                momento de <span className="italic text-gold">cuidado.</span>
+              </h2>
+              <p className="mt-6 max-w-sm text-sm leading-7 text-primary-foreground/65">
+                Dinos quién eres y qué tratamiento te interesa. El asistente consultará la agenda y
+                te preguntará por audio qué día prefieres.
+              </p>
+              <div className="mt-10 space-y-5">
+                {[
+                  ["01", "Cuéntanos qué tratamiento quieres"],
+                  ["02", "El asistente pregunta por audio qué día prefieres"],
+                  ["03", "Consulta disponibilidad y reserva contigo"],
+                ].map(([step, description]) => (
+                  <div key={step} className="flex items-center gap-4">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/35 font-display text-lg italic text-gold">
+                      {step}
+                    </span>
+                    <span className="text-xs leading-5 text-primary-foreground/75">
+                      {description}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-10 flex items-start gap-3 border-t border-white/10 pt-6 text-xs leading-5 text-primary-foreground/60">
+                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <p>
+                  La fecha y el horario son preferencias. Tu cita queda confirmada cuando recibas
+                  nuestra respuesta.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-background px-6 py-9 sm:px-10 sm:py-12">
+            <DialogHeader className="mb-7 gap-2 pr-8 text-left">
+              <p className="text-[9px] tracking-[0.22em] uppercase text-gold">
+                Solicitud de valoración
+              </p>
+              <DialogTitle className="font-display text-3xl font-light sm:text-4xl">
+                Diseñemos tu visita.
+              </DialogTitle>
+              <DialogDescription className="text-xs leading-5">
+                El asistente te preguntará por WhatsApp qué día prefieres y revisará las horas
+                disponibles para ese tratamiento.
+              </DialogDescription>
+            </DialogHeader>
+
+            <form onSubmit={submitAppointment} className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="space-y-2 text-xs">
+                  <span className="font-medium">¿Cómo te llamas?</span>
+                  <input
+                    autoComplete="name"
+                    className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none transition placeholder:text-muted-foreground/60 focus:border-gold focus:ring-2 focus:ring-gold/15"
+                    name="name"
+                    placeholder="Tu nombre"
+                    required
+                  />
+                </label>
+                <label className="space-y-2 text-xs">
+                  <span className="font-medium">Tu número de WhatsApp</span>
+                  <input
+                    autoComplete="tel"
+                    className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none transition placeholder:text-muted-foreground/60 focus:border-gold focus:ring-2 focus:ring-gold/15"
+                    name="phone"
+                    placeholder="+57 300 000 0000"
+                    type="tel"
+                    required
+                  />
+                </label>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-gold/25 bg-secondary/60 px-4 py-3 text-xs">
+                <MessageCircle className="h-4 w-4 shrink-0 text-gold" />
+                <span>El asistente te responderá por WhatsApp con una nota de voz.</span>
+              </div>
+
+              <label className="block space-y-2 text-xs">
+                <span className="font-medium">¿Qué te gustaría hacerte?</span>
+                <select
+                  className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-3 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/15"
+                  name="service"
+                  value={selectedService}
+                  onChange={(event) => onServiceChange(event.target.value)}
+                  required
+                >
+                  <option disabled value="">
+                    Selecciona un tratamiento
+                  </option>
+                  <option value="Valoración personalizada">Quiero orientación / valoración</option>
+                  {SERVICES.map(({ name }) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex items-start gap-3 text-[10px] leading-5 text-muted-foreground">
+                <input className="mt-1 accent-[#a5824e]" name="consent" type="checkbox" required />
+                <span>
+                  Autorizo el uso de mis datos para gestionar esta solicitud, según la política de
+                  tratamiento de datos disponible al final de esta página.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 text-[10px] leading-5 text-muted-foreground">
+                <input
+                  className="mt-1 accent-[#a5824e]"
+                  name="whatsappOptIn"
+                  type="checkbox"
+                  required
+                />
+                <span>
+                  Acepto recibir por WhatsApp preguntas y actualizaciones sobre esta cita, incluidas
+                  notas de voz. Puedo pedir que detengan los mensajes.
+                </span>
+              </label>
+
+              <button
+                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-[10px] tracking-[0.14em] uppercase text-primary-foreground transition hover:bg-gold disabled:cursor-wait disabled:opacity-60"
+                type="submit"
+                disabled={status === "submitting"}
+              >
+                {status === "submitting" ? (
+                  "Enviando solicitud…"
+                ) : (
+                  <>
+                    <MessageCircle className="h-4 w-4" />
+                    {N8N_BOOKING_WEBHOOK ? "Solicitar cita" : "Continuar por WhatsApp"}
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                  </>
+                )}
+              </button>
+              <p className="flex items-center justify-center gap-2 text-center text-[10px] leading-5 text-muted-foreground">
+                <Check className="h-3.5 w-3.5 shrink-0 text-gold" />
+                {N8N_BOOKING_WEBHOOK
+                  ? "Tu solicitud llegará al sistema de agenda; Lorena te confirmará por WhatsApp."
+                  : "WhatsApp se abrirá con tu solicitud lista. Solo tendrás que enviarla."}
+              </p>
+            </form>
+
+            <div aria-live="polite" className="mt-4 text-center text-xs leading-5">
+              {status === "success" && (
+                <p className="text-green-700">
+                  ¡Solicitud recibida! El asistente continuará la conversación por WhatsApp.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="text-destructive">
+                  No se pudo enviar la solicitud automáticamente.{" "}
+                  <a
+                    className="font-semibold underline underline-offset-2"
+                    href={fallbackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Continúa por WhatsApp
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function useReveal() {
   useEffect(() => {
@@ -220,8 +511,11 @@ function Index() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedService, setSelectedService] = useState<(typeof SERVICES)[number] | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState("");
   const [activeExperience, setActiveExperience] = useState(0);
   const [isExperienceHovered, setIsExperienceHovered] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const experienceTouchStartX = useRef<number | null>(null);
   const activeExperienceIndex = REVIEWS.length > 0 ? activeExperience % REVIEWS.length : 0;
 
@@ -260,6 +554,11 @@ function Index() {
     setActiveExperience((current) => (current + direction + REVIEWS.length) % REVIEWS.length);
   };
 
+  const openBooking = (service = "") => {
+    setBookingService(service);
+    setIsBookingOpen(true);
+  };
+
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20);
     on();
@@ -268,7 +567,7 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    const sections = ["inicio", "servicios", "sobre", "resenas", "equipo", "ubicacion", "contacto"]
+    const sections = ["inicio", "servicios", "sobre", "resenas", "ubicacion", "contacto"]
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null);
 
@@ -340,14 +639,6 @@ function Index() {
               Reseñas
             </a>
             <a
-              href="#equipo"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "equipo" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "equipo" ? "location" : undefined}
-            >
-              Equipo
-            </a>
-
-            <a
               href="#ubicacion"
               className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "ubicacion" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
               aria-current={activeSection === "ubicacion" ? "location" : undefined}
@@ -364,9 +655,11 @@ function Index() {
             </a>
           </div>
           <a
-            href={WA}
-            target="_blank"
-            rel="noopener"
+            href="#contacto"
+            onClick={(event) => {
+              event.preventDefault();
+              openBooking();
+            }}
             className="rounded-full border border-foreground/20 px-6 py-2.5 text-[11px] tracking-[0.12em] uppercase transition hover:border-gold hover:text-gold"
           >
             Agendar
@@ -395,9 +688,11 @@ function Index() {
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <a
-                href={WA}
-                target="_blank"
-                rel="noopener"
+                href="#contacto"
+                onClick={(event) => {
+                  event.preventDefault();
+                  openBooking();
+                }}
                 className="group inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 text-xs tracking-[0.12em] uppercase text-primary-foreground transition hover:bg-gold hover:text-white"
               >
                 Reserva tu valoración{" "}
@@ -490,7 +785,10 @@ function Index() {
                       </span>
                       <ArrowUpRight className="h-4 w-4 text-gold/70 transition duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" />
                     </div>
-                    <h3 className="mt-8 font-display text-2xl font-medium">{s.name}</h3>
+                    <p className="mt-7 text-[9px] leading-4 tracking-[0.14em] uppercase text-gold">
+                      {s.eyebrow}
+                    </p>
+                    <h3 className="mt-2 font-display text-2xl font-medium">{s.name}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
                     <span className="mt-6 inline-block text-[10px] tracking-[0.16em] uppercase text-gold">
                       Conocer tratamiento
@@ -528,9 +826,13 @@ function Index() {
               <span className="italic text-gold">Lorena Bahos.</span>
             </h2>
             <p className="mt-8 max-w-xl text-base leading-8 text-muted-foreground">
-              Magíster y formadora en estética integral. Dirijo una academia y un centro de belleza
-              en Mocoa donde cada tratamiento se diseña a la medida de tu piel, combinando ciencia,
-              tecnología y un trato cálido y cercano.
+              Magíster y formadora en estética integral. Mi enfoque combina conocimiento
+              profesional, sensibilidad humana y atención personalizada, entendiendo que la belleza
+              también nace del equilibrio, la confianza y el bienestar interior.
+            </p>
+            <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">
+              Mi compromiso es brindar experiencias de cuidado con dedicación, criterio profesional
+              y atención a cada detalle, resaltando la belleza natural y la esencia de cada persona.
             </p>
             <div className="mt-10 grid grid-cols-3 gap-5 border-t border-border/80 pt-8">
               {[
@@ -557,19 +859,19 @@ function Index() {
           </div>
         </section>
 
-        {/* Illustrative experience examples */}
+        {/* Client experiences */}
         <section id="resenas" className="bg-[#f1ede5] px-6 py-16 lg:px-10 lg:py-24">
           <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div className="reveal max-w-xl">
               <Quote className="mb-5 h-8 w-8 text-gold/70" strokeWidth={1.2} />
               <p className="text-[10px] tracking-[0.28em] uppercase text-gold">
-                Un espacio para escuchar y compartir
+                Experiencias reales
               </p>
               <h2 className="mt-3 font-display text-5xl font-light leading-tight sm:text-7xl">
                 Experiencias que <span className="italic text-gold">inspiran.</span>
               </h2>
               <p className="mt-4 max-w-lg text-sm leading-7 text-muted-foreground">
-                Una mirada al cuidado cercano y personalizado que queremos ofrecer en cada visita.
+                Experiencias que combinan conocimiento, innovación y atención personalizada.
               </p>
               <div className="mt-6 grid grid-cols-2 border-y border-border/80 py-4">
                 <div className="reveal flex items-center gap-3">
@@ -602,9 +904,8 @@ function Index() {
                 </div>
               </div>
               <p className="mt-3 max-w-md text-xs leading-5 text-muted-foreground">
-                {REVIEWS.some((review) => review.illustrative)
-                  ? "Las opiniones y fotografías reales podrán añadirse cuando contemos con la autorización de cada clienta."
-                  : "Gracias a cada clienta por compartir su experiencia y permitirnos publicarla."}
+                Las fotografías corresponden a la experiencia de Lesdy; Lizette comparte su
+                testimonio sin imágenes.
               </p>
               <a
                 href={`${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, Lorena. Quisiera compartir mi experiencia en el Centro de Belleza Integral." })}`}
@@ -618,11 +919,7 @@ function Index() {
 
             <div
               role="region"
-              aria-label={
-                REVIEWS.some((review) => review.illustrative)
-                  ? "Carrusel de experiencias ilustrativas"
-                  : "Carrusel de reseñas"
-              }
+              aria-label="Carrusel de experiencias reales"
               aria-roledescription="carrusel"
               tabIndex={0}
               onMouseEnter={() => setIsExperienceHovered(true)}
@@ -664,7 +961,7 @@ function Index() {
                   return (
                     <div
                       key={`${review.author}-${review.title}`}
-                      className={`experience-slide col-start-1 row-start-1 flex w-full items-center justify-center transition-[opacity,transform] duration-700 ease-out ${
+                      className={`experience-slide col-start-1 row-start-1 flex w-full items-stretch justify-center transition-[opacity,transform] duration-700 ease-out ${
                         isActive
                           ? "pointer-events-auto translate-x-0 opacity-100"
                           : `pointer-events-none ${direction < 0 ? "-translate-x-3" : "translate-x-3"} opacity-0`
@@ -676,29 +973,46 @@ function Index() {
                       aria-roledescription="diapositiva"
                       aria-label={`${index + 1} de ${REVIEWS.length}: ${review.title}`}
                     >
-                      <article className="experience-float w-[min(100%,22rem)] overflow-hidden rounded-t-[8rem] rounded-b-[1.75rem] border border-gold/40 bg-background/95 shadow-[var(--shadow-soft)]">
-                        <div className="relative overflow-hidden bg-secondary">
-                          <img
-                            src={review.image}
-                            alt={review.imageAlt}
-                            loading="lazy"
-                            className="aspect-[1.3] w-full object-cover"
-                          />
-                          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/50 bg-background/90 px-3 py-1.5 text-[8px] tracking-[0.15em] uppercase text-foreground backdrop-blur-sm">
-                            {review.illustrative ? "Ilustración · ejemplo" : review.treatment}
-                          </span>
+                      <article className="experience-float flex h-[26rem] w-[min(100%,22rem)] flex-col overflow-hidden rounded-t-[8rem] rounded-b-[1.75rem] border border-gold/40 bg-background/95 shadow-[var(--shadow-soft)] sm:h-[27rem]">
+                        <div className="grid h-32 shrink-0 grid-cols-2 grid-rows-2 gap-1 bg-secondary sm:h-36">
+                          {review.photos && review.photos.length > 0 ? (
+                            review.photos.map((photo) => (
+                              <img
+                                key={photo.src}
+                                src={photo.src}
+                                alt={photo.alt}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                            ))
+                          ) : (
+                            <div className="col-span-2 row-span-2 grid place-content-center justify-items-center gap-3 text-center text-muted-foreground">
+                              <Quote className="h-8 w-8 text-gold/60" aria-hidden="true" />
+                              <span className="text-[9px] tracking-[0.16em] uppercase">
+                                Sin fotografías
+                              </span>
+                            </div>
+                          )}
                         </div>
-                        <div className="px-6 pb-7 pt-5 text-center">
-                          <span className="text-[8px] tracking-[0.16em] uppercase text-gold">
-                            {review.illustrative
-                              ? "Texto de muestra · no es reseña real"
-                              : `Experiencia compartida · ${review.treatment}`}
+                        <div className="flex min-h-0 flex-1 flex-col px-6 pb-5 pt-4 text-center">
+                          <span className="line-clamp-2 min-h-7 text-[8px] tracking-[0.16em] uppercase text-gold">
+                            Experiencia compartida · {review.treatment}
                           </span>
-                          <h3 className="mt-2 font-display text-2xl font-medium">{review.title}</h3>
-                          <p className="mt-2 text-xs leading-6 text-muted-foreground sm:text-sm">
-                            {review.text}
+                          <h3 className="mt-1 line-clamp-2 min-h-14 font-display text-2xl font-medium">
+                            {review.title}
+                          </h3>
+                          <p className="mt-1 line-clamp-3 text-xs leading-5 text-muted-foreground sm:text-sm">
+                            {review.summary}
                           </p>
-                          <p className="mt-4 text-[9px] tracking-[0.14em] uppercase text-foreground/70">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedReview(review)}
+                            tabIndex={isActive ? 0 : -1}
+                            className="mt-2 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
+                          >
+                            Leer experiencia completa
+                          </button>
+                          <p className="mt-auto pt-3 text-[9px] tracking-[0.14em] uppercase text-foreground/70">
                             {review.author}
                           </p>
                         </div>
@@ -748,51 +1062,36 @@ function Index() {
               </p>
             </div>
           </div>
-        </section>
-
-        {/* Team */}
-        <section
-          id="equipo"
-          className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 md:grid-cols-2 lg:gap-16 lg:px-10 lg:py-24"
-        >
-          <div className="reveal order-2 md:order-2">
-            <p className="flex items-center gap-3 text-[10px] tracking-[0.28em] uppercase text-gold">
-              <Users className="h-4 w-4" /> Nuestro equipo
-            </p>
-            <h2 className="mt-5 font-display text-5xl font-light leading-tight sm:text-7xl">
-              El cuidado experto <span className="italic text-gold">comienza aquí.</span>
-            </h2>
-            <p className="mt-7 max-w-xl text-sm leading-7 text-muted-foreground">
-              Al frente de nuestro centro, Lorena combina su experiencia en estética integral con
-              una atención cercana y personalizada. Cada visita comienza escuchándote y entendiendo
-              lo que tu piel necesita.
-            </p>
-            <div className="mt-9 flex items-center gap-4 border-t border-border/80 pt-6">
-              <HeartHandshake className="h-5 w-5 text-gold" strokeWidth={1.4} />
-              <p className="text-[10px] leading-5 tracking-[0.12em] uppercase text-muted-foreground">
-                Atención cercana · Cuidado personalizado
-              </p>
-            </div>
-          </div>
-          <div className="reveal order-1 mx-auto w-full max-w-md md:order-1">
-            <div className="relative overflow-hidden rounded-t-[48%] border border-gold/25 bg-secondary">
-              <img
-                src={lorenaequipo}
-                alt="Mg. Lorena Bahos en su centro de belleza integral"
-                loading="lazy"
-                className="aspect-[0.88] w-full object-cover object-[center_25%]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-7 pb-8 pt-20 text-white">
-                <p className="text-[10px] tracking-[0.2em] uppercase text-white/75">
-                  Dirección y formación
-                </p>
-                <p className="mt-2 font-display text-3xl">Mg. Lorena Bahos</p>
-                <p className="mt-1 text-xs text-white/75">
-                  Magíster y formadora en estética integral
-                </p>
-              </div>
-            </div>
-          </div>
+          <Dialog
+            open={selectedReview !== null}
+            onOpenChange={(open) => {
+              if (!open) setSelectedReview(null);
+            }}
+          >
+            <DialogContent className="max-h-[85svh] max-w-xl overflow-y-auto rounded-[2rem] border border-gold/25 bg-background p-8 shadow-[var(--shadow-soft)] sm:p-12">
+              {selectedReview && (
+                <>
+                  <DialogHeader className="gap-4 pr-6">
+                    <span className="text-[10px] tracking-[0.24em] uppercase text-gold">
+                      Experiencia de {selectedReview.author}
+                    </span>
+                    <DialogTitle className="font-display text-4xl font-light leading-tight sm:text-5xl">
+                      {selectedReview.title}
+                    </DialogTitle>
+                    <DialogDescription className="text-sm leading-7 text-muted-foreground">
+                      {selectedReview.treatment}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <p className="mt-5 text-sm leading-7 text-muted-foreground">
+                    {selectedReview.text}
+                  </p>
+                  <DialogClose className="mt-6 text-center text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
+                    Cerrar
+                  </DialogClose>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
         </section>
 
         {/* Location */}
@@ -827,9 +1126,8 @@ function Index() {
           </div>
         </section>
 
-        {/* Contact */}
-        <section id="contacto" className="px-6">
-          <div className="reveal mx-auto max-w-7xl border border-gold/30 bg-[#24211c] px-8 py-20 text-center text-primary-foreground sm:py-28">
+        <section id="contacto" className="px-6 pb-16 lg:px-10 lg:pb-24">
+          <div className="reveal mx-auto max-w-7xl border border-gold/30 bg-[#24211c] px-8 py-16 text-center text-primary-foreground sm:py-20">
             <p className="text-[10px] tracking-[0.28em] uppercase text-gold">Un espacio para ti</p>
             <h2 className="mx-auto mt-5 max-w-4xl font-display text-5xl font-light sm:text-7xl">
               Tu momento de <span className="italic text-gold">sentirte bien</span> empieza aquí.
@@ -840,19 +1138,20 @@ function Index() {
             <a
               href={WA}
               target="_blank"
-              rel="noopener"
-              className="mt-10 inline-flex items-center gap-3 rounded-full bg-primary-foreground px-8 py-4 text-xs tracking-[0.12em] uppercase text-primary transition hover:bg-gold hover:text-white"
+              rel="noopener noreferrer"
+              className="mt-9 inline-flex items-center gap-3 rounded-full bg-primary-foreground px-8 py-4 text-xs tracking-[0.12em] uppercase text-primary transition hover:bg-gold hover:text-white"
             >
               <MessageCircle className="h-4 w-4" /> Agenda por WhatsApp
+              <ArrowUpRight className="h-4 w-4" />
             </a>
-            <div className="mt-14 flex flex-col items-center justify-center gap-6 text-sm text-primary-foreground/70 sm:flex-row sm:gap-12">
-              <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-gold" /> Av. San Francisco, enseguida del ICBF ·
-                Edificio Fénix, piso 2 · Mocoa, Putumayo
-              </span>
+            <div className="mx-auto mt-9 flex max-w-4xl flex-col items-center justify-center gap-5 border-t border-white/10 pt-6 text-xs text-primary-foreground/70 sm:flex-row sm:gap-8">
+              <p className="flex items-center gap-2 text-center">
+                <MapPin className="h-4 w-4 shrink-0 text-gold" />
+                Av. San Francisco, enseguida del ICBF · Edificio Fénix, piso 2 · Mocoa, Putumayo
+              </p>
               <a
-                href="tel:+573237298148"
-                className="flex items-center gap-2 hover:text-primary-foreground"
+                href={`tel:+${WHATSAPP_PHONE}`}
+                className="flex shrink-0 items-center gap-2 transition hover:text-gold"
               >
                 <Phone className="h-4 w-4 text-gold" /> +57 323 729 8148
               </a>
@@ -860,6 +1159,13 @@ function Index() {
           </div>
         </section>
       </main>
+
+      <AppointmentBooking
+        open={isBookingOpen}
+        onOpenChange={setIsBookingOpen}
+        selectedService={bookingService}
+        onServiceChange={setBookingService}
+      />
 
       <Dialog
         open={selectedService !== null}
@@ -877,6 +1183,9 @@ function Index() {
                 <DialogTitle className="font-display text-4xl font-light leading-tight sm:text-5xl">
                   {selectedService.name}
                 </DialogTitle>
+                <p className="text-[10px] tracking-[0.16em] uppercase text-gold">
+                  {selectedService.eyebrow}
+                </p>
                 <DialogDescription className="text-sm leading-7 text-muted-foreground">
                   {selectedService.desc}
                 </DialogDescription>
@@ -887,15 +1196,18 @@ function Index() {
                   Escríbenos para conocer los detalles y coordinar una valoración personalizada.
                 </p>
               </div>
-              <a
-                href={serviceWhatsAppUrl(selectedService.name)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => {
+                  const serviceName = selectedService.name;
+                  setSelectedService(null);
+                  openBooking(serviceName);
+                }}
                 className="inline-flex items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-[10px] tracking-[0.14em] uppercase text-primary-foreground transition hover:bg-gold"
               >
                 <MessageCircle className="h-4 w-4" /> Agendar este servicio{" "}
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </button>
               <DialogClose className="mt-5 text-center text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
                 Seguir explorando
               </DialogClose>
@@ -989,7 +1301,9 @@ function Index() {
         target="_blank"
         rel="noopener"
         aria-label="Escribir por WhatsApp"
-        className="fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-soft)] transition hover:scale-110"
+        className={`fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-soft)] transition hover:scale-110 ${
+          activeSection === "contacto" ? "hidden" : ""
+        }`}
       >
         <MessageCircle className="h-6 w-6" />
       </a>
