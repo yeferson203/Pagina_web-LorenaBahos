@@ -7,16 +7,19 @@ import {
   ChevronLeft,
   ChevronRight,
   MapPin,
+  Menu,
   MessageCircle,
   Phone,
   Quote,
   Sparkles,
+  X,
 } from "lucide-react";
 import lorenaCentro from "@/assets/lorena-portada.webp";
 import lorenaRetrato from "@/assets/procedimiento1.webp";
 
 import { REVIEWS, type Review } from "@/data/reviews";
 import { appointmentWhatsAppUrl, WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/appointment-whatsapp";
+import { trackContactClicks } from "@/lib/analytics";
 import {
   Dialog,
   DialogClose,
@@ -31,7 +34,7 @@ const TITLE = "Mg. Lorena Bahos | Rejuvenecimiento Facial y Estética en Mocoa, 
 const DESC =
   "Centro de Belleza Integral en Mocoa. Cuidado facial, melasma, rejuvenecimiento con plasma, tecnología láser, tratamientos capilares y atención personalizada.";
 // Open Graph crawlers require absolute URLs, so fall back to the production domain.
-const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://mglorenabahos.netlify.app").replace(
+const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://mglorenabahos.com").replace(
   /\/+$/,
   "",
 );
@@ -46,6 +49,14 @@ const MAP_QUERY = encodeURIComponent(`Mg. Lorena Bahos Centro de Belleza Integra
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`;
 const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
 
+const NAV_LINKS = [
+  { id: "servicios", label: "Servicios" },
+  { id: "sobre", label: "Sobre mí" },
+  { id: "resenas", label: "Reseñas" },
+  { id: "ubicacion", label: "Ubicación" },
+  { id: "contacto", label: "Contacto" },
+] as const;
+
 function updateAppointmentLink(event: MouseEvent<HTMLAnchorElement>, service: string) {
   event.currentTarget.href = appointmentWhatsAppUrl(service, new Date().getHours());
 }
@@ -58,7 +69,7 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "estética Mocoa, rejuvenecimiento facial Putumayo, tratamiento melasma Mocoa, eliminación de tatuajes láser Mocoa, sueroterapia Mocoa, Lorena Bahos",
+          "estética Mocoa, rejuvenecimiento facial Putumayo, tratamiento melasma Mocoa, eliminación de tatuajes láser Mocoa, jato de plasma Mocoa, tratamiento capilar Mocoa, Lorena Bahos",
       },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "googlebot", content: "index, follow, max-image-preview:large" },
@@ -93,6 +104,14 @@ export const Route = createFileRoute("/")({
           image: SOCIAL_IMAGE_URL,
           description: DESC,
           telephone: "+57 323 7298148",
+          hasMap: MAPS_URL,
+          contactPoint: {
+            "@type": "ContactPoint",
+            telephone: "+57 323 7298148",
+            contactType: "customer service",
+            availableLanguage: "es",
+            url: WHATSAPP_URL,
+          },
           areaServed: [
             { "@type": "City", name: "Mocoa" },
             { "@type": "AdministrativeArea", name: "Putumayo" },
@@ -224,7 +243,9 @@ function useReveal() {
 
 function Index() {
   useReveal();
+  useEffect(() => trackContactClicks(), []);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedService, setSelectedService] = useState<(typeof SERVICES)[number] | null>(null);
   const [activeExperience, setActiveExperience] = useState(0);
@@ -309,7 +330,7 @@ function Index() {
     <div className="overflow-x-hidden">
       {/* Nav */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "border-b border-border/70 bg-background/90 backdrop-blur-xl" : ""}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || menuOpen ? "border-b border-border/70 bg-background/90 backdrop-blur-xl" : ""}`}
       >
         <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 lg:px-10">
           <a href="#inicio" className="flex items-center gap-3">
@@ -326,53 +347,58 @@ function Index() {
             </span>
           </a>
           <div className="hidden items-center gap-5 text-[10px] tracking-[0.14em] uppercase text-muted-foreground md:flex lg:gap-7">
-            <a
-              href="#servicios"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "servicios" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "servicios" ? "location" : undefined}
-            >
-              Servicios
-            </a>
-            <a
-              href="#sobre"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "sobre" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "sobre" ? "location" : undefined}
-            >
-              Sobre mí
-            </a>
-            <a
-              href="#resenas"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "resenas" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "resenas" ? "location" : undefined}
-            >
-              Reseñas
-            </a>
-            <a
-              href="#ubicacion"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "ubicacion" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "ubicacion" ? "location" : undefined}
-            >
-              Ubicación
-            </a>
-
-            <a
-              href="#contacto"
-              className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === "contacto" ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
-              aria-current={activeSection === "contacto" ? "location" : undefined}
-            >
-              Contacto
-            </a>
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                className={`relative py-2 transition hover:text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${activeSection === link.id ? "text-foreground after:scale-x-100" : "after:scale-x-0"}`}
+                aria-current={activeSection === link.id ? "location" : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
           <a
             href={appointmentWhatsAppUrl("Valoración personalizada")}
             onClick={(event) => updateAppointmentLink(event, "Valoración personalizada")}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-foreground/20 px-6 py-2.5 text-[11px] tracking-[0.12em] uppercase transition hover:border-gold hover:text-gold"
+            className="ml-auto rounded-full border border-foreground/20 px-5 py-2.5 text-[11px] tracking-[0.12em] uppercase transition hover:border-gold hover:text-gold sm:px-6 md:ml-0"
           >
             Agendar
           </a>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="ml-2 grid h-11 w-11 place-items-center rounded-full text-foreground/80 transition hover:text-gold md:hidden"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </nav>
+        {menuOpen && (
+          <div
+            id="menu-movil"
+            className="border-t border-border/70 bg-background px-6 pb-6 pt-2 shadow-[var(--shadow-soft)] md:hidden"
+          >
+            <ul className="flex flex-col">
+              {NAV_LINKS.map((link) => (
+                <li key={link.id}>
+                  <a
+                    href={`#${link.id}`}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={activeSection === link.id ? "location" : undefined}
+                    className={`block border-b border-border/60 py-4 text-xs tracking-[0.16em] uppercase transition hover:text-gold ${activeSection === link.id ? "text-gold" : "text-foreground/80"}`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </header>
 
       <main>
@@ -407,7 +433,7 @@ function Index() {
               </a>
               <a
                 href="#servicios"
-                className="text-xs tracking-[0.12em] uppercase text-muted-foreground transition hover:text-gold"
+                className="py-3 text-xs tracking-[0.12em] uppercase text-muted-foreground transition hover:text-gold"
               >
                 Descubre los tratamientos
               </a>
@@ -452,7 +478,7 @@ function Index() {
         <section className="mx-auto max-w-7xl px-6 py-16 text-center lg:px-10 lg:py-24">
           <p className="reveal mx-auto max-w-5xl font-display text-4xl font-light leading-tight sm:text-6xl">
             Ciencia y cuidado.{" "}
-            <span className="text-muted-foreground">Un ritual pensado para ti.</span>
+            <span className="text-muted-foreground">Un servicio pensado para ti.</span>
           </p>
         </section>
 
@@ -465,7 +491,7 @@ function Index() {
                   Cuidado personalizado
                 </p>
                 <h2 className="mt-4 font-display text-5xl font-light sm:text-7xl">
-                  Nuestros rituales
+                  Nuestros servicios
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-7 text-muted-foreground">
@@ -483,6 +509,8 @@ function Index() {
                   <button
                     type="button"
                     aria-haspopup="dialog"
+                    aria-labelledby={`servicio-${i}-titulo`}
+                    aria-describedby={`servicio-${i}-desc`}
                     onClick={() => setSelectedService(s)}
                     className="min-h-56 w-full p-7 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:p-9"
                   >
@@ -495,8 +523,18 @@ function Index() {
                     <p className="mt-7 text-[9px] leading-4 tracking-[0.14em] uppercase text-gold">
                       {s.eyebrow}
                     </p>
-                    <h3 className="mt-2 font-display text-2xl font-medium">{s.name}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+                    <h3
+                      id={`servicio-${i}-titulo`}
+                      className="mt-2 font-display text-2xl font-medium"
+                    >
+                      {s.name}
+                    </h3>
+                    <p
+                      id={`servicio-${i}-desc`}
+                      className="mt-3 text-sm leading-relaxed text-muted-foreground"
+                    >
+                      {s.desc}
+                    </p>
                     <span className="mt-6 inline-block text-[10px] tracking-[0.16em] uppercase text-gold">
                       Conocer tratamiento
                     </span>
@@ -504,6 +542,10 @@ function Index() {
                 </article>
               ))}
             </div>
+            <p className="mt-8 max-w-2xl text-xs leading-6 text-muted-foreground">
+              Todos los tratamientos inician con una valoración personalizada. Los resultados varían
+              según las características y necesidades de cada persona.
+            </p>
           </div>
         </section>
 
@@ -543,8 +585,13 @@ function Index() {
             </p>
             <div className="mt-10 grid grid-cols-3 gap-5 border-t border-border/80 pt-8">
               {[
-                { value: "9", suffix: "+", label: "Tratamientos", count: true },
-                { value: "Láser", label: "Tecnología", count: false },
+                {
+                  value: String(YEARS_EXPERIENCE),
+                  suffix: "",
+                  label: "Años de experiencia",
+                  count: true,
+                },
+                { value: String(SERVICES.length), label: "Tratamientos", count: true },
                 { value: "100%", label: "Personalizado", count: false },
               ].map(({ value, suffix = "", label, count }) => (
                 <div key={label} className={`reveal ${count ? "counter-reveal" : ""}`}>
@@ -580,39 +627,9 @@ function Index() {
               <p className="mt-4 max-w-lg text-sm leading-7 text-muted-foreground">
                 Experiencias que combinan conocimiento, innovación y atención personalizada.
               </p>
-              <div className="mt-6 grid grid-cols-2 border-y border-border/80 py-4">
-                <div className="reveal flex items-center gap-3">
-                  <span
-                    className="font-display text-4xl font-light text-gold"
-                    data-count={REVIEWS.length}
-                    aria-label={`${REVIEWS.length} experiencias en el carrusel`}
-                  >
-                    0
-                  </span>
-                  <span className="text-[9px] leading-4 tracking-[0.14em] uppercase text-muted-foreground">
-                    Experiencias
-                    <br />
-                    en el carrusel
-                  </span>
-                </div>
-                <div className="reveal flex items-center gap-3 border-l border-border/80 pl-5">
-                  <span
-                    className="font-display text-4xl font-light text-foreground/70"
-                    data-count={YEARS_EXPERIENCE}
-                    aria-label={`${YEARS_EXPERIENCE} años de experiencia`}
-                  >
-                    0
-                  </span>
-                  <span className="text-[9px] leading-4 tracking-[0.14em] uppercase text-muted-foreground">
-                    Años de
-                    <br />
-                    experiencia
-                  </span>
-                </div>
-              </div>
-              <p className="mt-3 max-w-md text-xs leading-5 text-muted-foreground">
-                Las fotografías corresponden a la experiencia de Lesdy; Lizette comparte su
-                testimonio sin imágenes.
+              <p className="mt-6 max-w-lg border-t border-border/80 pt-5 font-display text-xl italic leading-8 text-foreground/80">
+                ¿Ya viviste tu experiencia con nosotras? Tu historia puede inspirar a otras
+                personas.
               </p>
               <a
                 href={`${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, Lorena. Quisiera compartir mi experiencia en el Centro de Belleza Integral." })}`}
@@ -695,9 +712,7 @@ function Index() {
                           ) : (
                             <div className="col-span-2 row-span-2 grid place-content-center justify-items-center gap-3 text-center text-muted-foreground">
                               <Quote className="h-8 w-8 text-gold/60" aria-hidden="true" />
-                              <span className="text-[9px] tracking-[0.16em] uppercase">
-                                Sin fotografías
-                              </span>
+                              <span className="font-display text-lg italic">{review.author}</span>
                             </div>
                           )}
                         </div>
@@ -715,7 +730,7 @@ function Index() {
                             type="button"
                             onClick={() => setSelectedReview(review)}
                             tabIndex={isActive ? 0 : -1}
-                            className="mt-2 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
+                            className="mx-auto mt-1 px-4 py-2.5 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
                           >
                             Leer experiencia completa
                           </button>
@@ -746,12 +761,16 @@ function Index() {
                       aria-label={`Mostrar experiencia ${index + 1}`}
                       aria-current={activeExperienceIndex === index}
                       onClick={() => setActiveExperience(index)}
-                      className={`h-1.5 rounded-full transition-all duration-500 ${
-                        activeExperienceIndex === index
-                          ? "w-8 bg-gold"
-                          : "w-1.5 bg-gold/35 hover:bg-gold/70"
-                      }`}
-                    />
+                      className="group/dot grid h-10 min-w-6 place-items-center"
+                    >
+                      <span
+                        className={`block h-1.5 rounded-full transition-all duration-500 ${
+                          activeExperienceIndex === index
+                            ? "w-8 bg-gold"
+                            : "w-1.5 bg-gold/35 group-hover/dot:bg-gold/70"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
                 <button
@@ -859,7 +878,7 @@ function Index() {
               </p>
               <a
                 href={`tel:+${WHATSAPP_PHONE}`}
-                className="flex shrink-0 items-center gap-2 transition hover:text-gold"
+                className="flex shrink-0 items-center gap-2 py-3 transition hover:text-gold"
               >
                 <Phone className="h-4 w-4 text-gold" /> +57 323 729 8148
               </a>
@@ -879,7 +898,7 @@ function Index() {
             <>
               <DialogHeader className="gap-4 pr-6">
                 <span className="text-[10px] tracking-[0.24em] uppercase text-gold">
-                  Ritual de cuidado personalizado
+                  Servicio de cuidado personalizado
                 </span>
                 <DialogTitle className="font-display text-4xl font-light leading-tight sm:text-5xl">
                   {selectedService.name}
@@ -895,6 +914,10 @@ function Index() {
                 <p className="font-display text-xl italic">Un tratamiento pensado para ti.</p>
                 <p className="mt-2 text-xs leading-6 text-muted-foreground">
                   Escríbenos para conocer los detalles y coordinar una valoración personalizada.
+                </p>
+                <p className="mt-3 text-[11px] leading-5 text-muted-foreground/80">
+                  Todo tratamiento requiere una valoración previa. El número de sesiones y los
+                  resultados varían según las características de cada persona.
                 </p>
               </div>
               <a
@@ -921,15 +944,12 @@ function Index() {
             © {new Date().getFullYear()} Mg. Lorena Bahos · Academia y Centro de Belleza Integral
           </p>
           <p className="text-[9px] opacity-60">
-            Diseñado y desarrollado por{" "}
-            <a href="#" className="transition-colors hover:text-foreground">
-              Ing. Yeferson Martinez
-            </a>
+            Diseñado y desarrollado por <span>Ing. Yeferson Martinez</span>
           </p>
           <DialogTrigger asChild>
             <button
               type="button"
-              className="mx-auto text-[9px] tracking-[0.12em] underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="mx-auto px-3 py-2.5 text-[9px] tracking-[0.12em] underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
               Política de Tratamiento de Datos
             </button>
