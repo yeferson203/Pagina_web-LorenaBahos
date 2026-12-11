@@ -19,6 +19,19 @@ import lorenaRetrato from "@/assets/lorena-procedimiento-bata-blanca.webp";
 import logoLB from "@/assets/logo-lorena-bahos.webp";
 
 import { REVIEWS, type Review } from "@/data/reviews";
+import { SERVICES } from "@/data/services";
+import {
+  DIRECTIONS_URL,
+  LOCATION,
+  MAP_EMBED_URL,
+  MAP_LAT,
+  MAP_LNG,
+  MAPS_URL,
+  SITE_URL,
+  SOCIAL_IMAGE_URL,
+  SOCIAL_LINKS,
+} from "@/lib/site";
+import { SocialLinks } from "@/components/social-links";
 import { appointmentWhatsAppUrl, WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/appointment-whatsapp";
 import { trackContactClicks } from "@/lib/analytics";
 import {
@@ -34,30 +47,9 @@ import {
 const TITLE = "Mg. Lorena Bahos | Rejuvenecimiento Facial y Estética en Mocoa, Putumayo";
 const DESC =
   "Centro de Belleza Integral en Mocoa. Cuidado facial, melasma, rejuvenecimiento con plasma, tecnología láser, tratamientos capilares y atención personalizada.";
-// Open Graph crawlers require absolute URLs, so fall back to the production domain.
-const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://mglorenabahos.com").replace(
-  /\/+$/,
-  "",
-);
 const CANONICAL_URL = `${SITE_URL}/`;
-// JPG instead of WebP: WhatsApp, LinkedIn and others don't reliably render WebP previews.
-// "?v=" obliga a WhatsApp/Facebook a descargar la imagen nueva en vez de la guardada.
-const SOCIAL_IMAGE_URL = `${SITE_URL}/social-share.jpg?v=3`;
 const YEARS_EXPERIENCE = 5;
 const WA = `${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, quisiera más información sobre sus servicios." })}`;
-const LOCATION =
-  "Av. San Francisco, enseguida del ICBF, Edificio Fénix, piso 2, Mocoa, Putumayo, Colombia";
-// El Edificio Fénix es nuevo y aún no figura en Google Maps (se construyó donde estaba
-// un taller de motos). Fijamos el pin en el punto que marcó el cliente: la esquina de la
-// Calle 14 con Carrera 11a, junto al ICBF.
-const MAP_LAT = 1.1529029;
-const MAP_LNG = -76.6498798;
-const MAP_COORDS = `${MAP_LAT},${MAP_LNG}`;
-const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_COORDS}`;
-// Sin "origin", Google Maps traza la ruta desde la ubicación actual del cliente
-// (en el celular abre la app de Maps lista para iniciar la navegación).
-const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${MAP_COORDS}`;
-const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_COORDS}&z=17&hl=es&output=embed`;
 
 const NAV_LINKS = [
   { id: "servicios", label: "Servicios" },
@@ -135,6 +127,7 @@ export const Route = createFileRoute("/")({
             addressCountry: "CO",
           },
           founder: { "@type": "Person", name: "Lorena Bahos", jobTitle: "Profesional en Estética y Cosmética" },
+          sameAs: SOCIAL_LINKS.map((social) => social.url),
           makesOffer: SERVICES.map((s) => ({
             "@type": "Offer",
             itemOffered: { "@type": "Service", name: s.name },
@@ -145,55 +138,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const SERVICES = [
-  {
-    name: "Limpieza facial profunda e hidratación",
-    eyebrow: "Cuidado facial especializado",
-    desc: "Un tratamiento diseñado para eliminar impurezas, favorecer la renovación de la piel y proporcionar una hidratación profunda, dejando el rostro fresco, suave y luminoso.",
-  },
-  {
-    name: "Tratamiento especializado para el melasma",
-    eyebrow: "Cuidado avanzado para pieles con manchas",
-    desc: "Un abordaje personalizado para el cuidado de la piel con hiperpigmentación, orientado a mejorar la apariencia de las manchas y favorecer un tono cutáneo más uniforme y luminoso.",
-  },
-  {
-    name: "Rejuvenecimiento facial con Jato de Plasma",
-    eyebrow: "Innovación brasileña al servicio de tu belleza",
-    desc: "Tecnología de origen brasileño que incorpora innovación y precisión en los tratamientos estéticos. Un procedimiento especializado orientado al cuidado de la piel y la mejoría de su apariencia, mediante un protocolo personalizado según las necesidades de cada paciente.",
-  },
-  {
-    name: "Rejuvenecimiento y tensado de párpados",
-    eyebrow: "Tecnología avanzada para una mirada rejuvenecida",
-    desc: "Tecnología brasileña aplicada al cuidado del contorno ocular mediante un procedimiento no quirúrgico, orientado a favorecer la retracción cutánea y mejorar la apariencia de la piel de los párpados, estimulando los procesos naturales de reparación y regeneración cutánea.",
-  },
-  {
-    name: "Eliminación de lesiones cutáneas",
-    eyebrow:
-      "Tecnología brasileña y cuidado especializado para una piel de apariencia más uniforme, limpia y saludable",
-    desc: "Un procedimiento especializado con tecnología brasileña, orientado al tratamiento de determinadas lesiones cutáneas benignas, como verrugas y acrocordones, para favorecer una apariencia más uniforme y cuidada de la piel.",
-  },
-  {
-    name: "Eliminación de tatuajes y micropigmentación",
-    eyebrow: "Tecnología láser para una nueva versión de tu piel",
-    desc: "Recupera la naturalidad de tu piel con tecnología láser Omer Smart de nanosegundos. Un procedimiento especializado diseñado para tratar pigmentos de tatuajes y micropigmentaciones de cejas, mediante parámetros personalizados según el tipo, color y profundidad del pigmento.",
-  },
-  {
-    name: "Hidratación y pigmentación semipermanente de labios",
-    eyebrow: "El arte de unos labios naturalmente bellos",
-    desc: "Un tratamiento especializado que combina cuidado, revitalización y pigmentación semipermanente para realzar el tono natural de tus labios, aportar una apariencia fresca y armoniosa y destacar su belleza con un acabado delicado y natural.",
-  },
-  {
-    name: "Aclaramiento íntimo con tecnología láser",
-    eyebrow: "Belleza y bienestar íntimo",
-    desc: "Un tratamiento especializado con tecnología láser de nanosegundos, orientado a mejorar la apariencia de la pigmentación en zonas íntimas externas, mediante parámetros personalizados según las características y necesidades de cada piel.",
-  },
-  {
-    name: "Regeneración y revitalización capilar",
-    eyebrow: "La ciencia detrás de un cabello saludable",
-    desc: "Un enfoque personalizado para el cuidado del cuero cabelludo y la salud capilar, orientado a fortalecer el cabello, mejorar sus condiciones de crecimiento y favorecer su vitalidad mediante protocolos especializados según las necesidades de cada paciente.",
-  },
-];
 
 function useReveal() {
   useEffect(() => {
@@ -568,6 +512,15 @@ function Index() {
                       Conocer tratamiento
                     </span>
                   </button>
+                  {s.slug && (
+                    // Enlace rastreable por Google hacia la página propia del servicio.
+                    <a
+                      href={`/servicios/${s.slug}`}
+                      className="-mt-3 mb-7 ml-7 inline-flex items-center gap-1 text-[10px] tracking-[0.16em] uppercase text-muted-foreground underline-offset-4 transition hover:text-gold hover:underline sm:mb-9 sm:ml-9"
+                    >
+                      Ver página completa <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>
@@ -1067,6 +1020,14 @@ function Index() {
                   resultados varían según las características de cada persona.
                 </p>
               </div>
+              {selectedService.slug && (
+                <a
+                  href={`/servicios/${selectedService.slug}`}
+                  className="mb-4 inline-flex items-center justify-center gap-3 rounded-full border border-gold/60 px-7 py-4 text-[10px] tracking-[0.14em] uppercase text-gold transition hover:bg-gold hover:text-white"
+                >
+                  Ver todo sobre este tratamiento <ArrowUpRight className="h-4 w-4" />
+                </a>
+              )}
               <a
                 href={appointmentWhatsAppUrl(selectedService.name)}
                 onClick={(event) => updateAppointmentLink(event, selectedService.name)}
@@ -1087,6 +1048,7 @@ function Index() {
 
       <Dialog>
         <footer className="flex flex-col gap-3 border-t py-8 text-center text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
+          <SocialLinks className="mb-2" />
           <p>
             © {new Date().getFullYear()} Mg. Lorena Bahos · Academia y Centro de Belleza Integral
           </p>
