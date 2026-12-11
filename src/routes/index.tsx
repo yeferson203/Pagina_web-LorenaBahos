@@ -14,8 +14,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import lorenaCentro from "@/assets/lorena-portada.webp";
-import lorenaRetrato from "@/assets/procedimiento1.webp";
+import lorenaCentro from "@/assets/lorena-portada-estudio.webp";
+import lorenaRetrato from "@/assets/lorena-procedimiento-bata-blanca.webp";
 
 import { REVIEWS, type Review } from "@/data/reviews";
 import { appointmentWhatsAppUrl, WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/appointment-whatsapp";
@@ -559,7 +559,7 @@ function Index() {
             <div className="relative overflow-hidden rounded-t-[48%] bg-secondary">
               <img
                 src={lorenaRetrato}
-                alt="Mg. Lorena Bahos, especialista en estética integral"
+                alt="Mg. Lorena Bahos realizando un tratamiento facial de alta frecuencia"
                 loading="lazy"
                 className="aspect-[0.84] w-full object-cover object-[center_25%] transition duration-1000 hover:scale-105"
               />
