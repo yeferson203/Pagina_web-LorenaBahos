@@ -46,9 +46,17 @@ const YEARS_EXPERIENCE = 5;
 const WA = `${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, quisiera más información sobre sus servicios." })}`;
 const LOCATION =
   "Av. San Francisco, enseguida del ICBF, Edificio Fénix, piso 2, Mocoa, Putumayo, Colombia";
-const MAP_QUERY = encodeURIComponent(`Mg. Lorena Bahos Centro de Belleza Integral, ${LOCATION}`);
-const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`;
-const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
+// El Edificio Fénix es nuevo y aún no figura en Google Maps (se construyó donde estaba
+// un taller de motos). Fijamos el pin en el punto que marcó el cliente: la esquina de la
+// Calle 14 con Carrera 11a, junto al ICBF.
+const MAP_LAT = 1.1529029;
+const MAP_LNG = -76.6498798;
+const MAP_COORDS = `${MAP_LAT},${MAP_LNG}`;
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_COORDS}`;
+// Sin "origin", Google Maps traza la ruta desde la ubicación actual del cliente
+// (en el celular abre la app de Maps lista para iniciar la navegación).
+const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${MAP_COORDS}`;
+const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_COORDS}&z=17&hl=es&output=embed`;
 
 const NAV_LINKS = [
   { id: "servicios", label: "Servicios" },
@@ -106,6 +114,7 @@ export const Route = createFileRoute("/")({
           description: DESC,
           telephone: "+57 323 7298148",
           hasMap: MAPS_URL,
+          geo: { "@type": "GeoCoordinates", latitude: MAP_LAT, longitude: MAP_LNG },
           contactPoint: {
             "@type": "ContactPoint",
             telephone: "+57 323 7298148",
@@ -956,7 +965,7 @@ function Index() {
               </h2>
               <p className="mt-6 text-sm leading-7 text-muted-foreground">{LOCATION}</p>
               <a
-                href={MAPS_URL}
+                href={DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-8 inline-flex items-center gap-3 rounded-full border border-foreground/20 px-6 py-3 text-[10px] tracking-[0.14em] uppercase transition hover:border-gold hover:text-gold"
@@ -964,7 +973,20 @@ function Index() {
                 Cómo llegar <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
-            <div className="reveal map-frame overflow-hidden rounded-[2rem] border border-gold/25 bg-secondary p-2 shadow-[var(--shadow-soft)]">
+            <div className="reveal map-frame relative overflow-hidden rounded-[2rem] border border-gold/25 bg-secondary p-2 shadow-[var(--shadow-soft)]">
+              <a
+                href={DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Cómo llegar: abrir la ruta en Google Maps desde tu ubicación"
+                className="group absolute bottom-14 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-[#24211c] px-5 py-3 text-[10px] tracking-[0.14em] uppercase text-primary-foreground shadow-lg transition hover:bg-gold hover:text-white"
+              >
+                <MapPin
+                  className="h-4 w-4 text-gold transition group-hover:text-white"
+                  aria-hidden="true"
+                />
+                Cómo llegar
+              </a>
               <iframe
                 title="Mapa de ubicación del Centro de Belleza Integral Mg. Lorena Bahos en Mocoa"
                 src={MAP_EMBED_URL}

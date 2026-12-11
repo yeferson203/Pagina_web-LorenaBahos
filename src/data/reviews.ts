@@ -1,8 +1,7 @@
 import lesdyPhoto1 from "@/assets/lesdy-experience-1.jpg";
 import lesdyPhoto4 from "@/assets/lesdy-experience-4.jpg";
-import lizettePhoto1 from "@/assets/lizette-experience-1.jpg";
-import lizettePhoto2 from "@/assets/lizette-experience-2.jpg";
-import lizettePhoto3 from "@/assets/lizette-experience-3.jpg";
+import lizetteBefore from "@/assets/lizette-antes.jpg";
+import lizetteAfter from "@/assets/lizette-despues.jpg";
 import maylerPhoto1 from "@/assets/mayler-experience-1.jpg";
 import maylerPhoto2 from "@/assets/mayler-experience-2.jpg";
 
@@ -50,17 +49,14 @@ export const REVIEWS: Review[] = [
     videoUrl: "https://www.tiktok.com/@lorenabahos.skin/video/7717536903616154886",
     photos: [
       {
-        src: lizettePhoto1,
-        alt: "Lizette durante su limpieza facial en el Centro de Belleza Integral",
+        src: lizetteBefore,
+        alt: "Lizette antes de su limpieza facial, con manchas en el rostro",
         position: "center 40%",
       },
       {
-        src: lizettePhoto2,
-        alt: "Rostro de Lizette después de su limpieza facial",
-      },
-      {
-        src: lizettePhoto3,
-        alt: "Piel de Lizette más humectada tras el tratamiento",
+        src: lizetteAfter,
+        alt: "Lizette después de su limpieza facial, con la piel más humectada",
+        position: "center 40%",
       },
     ],
   },
