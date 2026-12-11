@@ -41,7 +41,8 @@ const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://mglorenabahos.com
 );
 const CANONICAL_URL = `${SITE_URL}/`;
 // JPG instead of WebP: WhatsApp, LinkedIn and others don't reliably render WebP previews.
-const SOCIAL_IMAGE_URL = `${SITE_URL}/social-share.jpg`;
+// "?v=" obliga a WhatsApp/Facebook a descargar la imagen nueva en vez de la guardada.
+const SOCIAL_IMAGE_URL = `${SITE_URL}/social-share.jpg?v=2`;
 const YEARS_EXPERIENCE = 5;
 const WA = `${WHATSAPP_URL}?${new URLSearchParams({ text: "Hola, quisiera más información sobre sus servicios." })}`;
 const LOCATION =
@@ -94,7 +95,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: "Mg. Lorena Bahos, Centro de Belleza Integral en Mocoa",
+        content: "Mg. Lorena Bahos con bata blanca junto al logo de su Centro de Belleza Integral en Mocoa",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
