@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import lorenaCentro from "@/assets/lorena-portada-estudio.webp";
 import lorenaRetrato from "@/assets/lorena-procedimiento-bata-blanca.webp";
+import logoLB from "@/assets/logo-lorena-bahos.webp";
 
 import { REVIEWS, type Review } from "@/data/reviews";
 import { appointmentWhatsAppUrl, WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/appointment-whatsapp";
@@ -123,7 +124,7 @@ export const Route = createFileRoute("/")({
             addressRegion: "Putumayo",
             addressCountry: "CO",
           },
-          founder: { "@type": "Person", name: "Lorena Bahos", jobTitle: "Magíster en Estética" },
+          founder: { "@type": "Person", name: "Lorena Bahos", jobTitle: "Profesional en Estética y Cosmética" },
           makesOffer: SERVICES.map((s) => ({
             "@type": "Offer",
             itemOffered: { "@type": "Service", name: s.name },
@@ -334,9 +335,13 @@ function Index() {
       >
         <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 lg:px-10">
           <a href="#inicio" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-gold/40 font-display text-lg italic text-gold">
-              LB
-            </span>
+            <img
+              src={logoLB}
+              alt="Logo Mg. Lorena Bahos"
+              width={56}
+              height={56}
+              className="h-12 w-12 shrink-0 sm:h-14 sm:w-14"
+            />
             <span
               className={`relative py-2 text-[11px] font-medium tracking-[0.2em] uppercase after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform ${
                 activeSection === "inicio" ? "after:scale-x-100" : "after:scale-x-0"
@@ -575,15 +580,15 @@ function Index() {
               <span className="italic text-gold">Lorena Bahos.</span>
             </h2>
             <p className="mt-8 max-w-xl text-base leading-8 text-muted-foreground">
-              Magíster y formadora en estética integral. Mi enfoque combina conocimiento
-              profesional, sensibilidad humana y atención personalizada, entendiendo que la belleza
-              también nace del equilibrio, la confianza y el bienestar interior.
+              Me formé como profesional en Estética y Cosmética en Brasil y me especialicé en
+              psicología. Por eso entiendo la belleza como algo que va más allá de la piel: también
+              nace del equilibrio, la confianza y el bienestar interior.
             </p>
             <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">
               Mi compromiso es brindar experiencias de cuidado con dedicación, criterio profesional
               y atención a cada detalle, resaltando la belleza natural y la esencia de cada persona.
             </p>
-            <div className="mt-10 grid grid-cols-3 gap-5 border-t border-border/80 pt-8">
+            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-border/80 pt-8 sm:gap-5">
               {[
                 {
                   value: String(YEARS_EXPERIENCE),
@@ -592,7 +597,7 @@ function Index() {
                   count: true,
                 },
                 { value: String(SERVICES.length), label: "Tratamientos", count: true },
-                { value: "100%", label: "Personalizado", count: false },
+                { value: "Brasil", label: "Pregrado en estética", count: false },
               ].map(({ value, suffix = "", label, count }) => (
                 <div key={label} className={`reveal ${count ? "counter-reveal" : ""}`}>
                   <p className="font-display text-4xl">
