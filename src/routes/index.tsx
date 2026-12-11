@@ -705,15 +705,26 @@ function Index() {
                       <article className="experience-float flex h-[26rem] w-[min(100%,22rem)] flex-col overflow-hidden rounded-t-[8rem] rounded-b-[1.75rem] border border-gold/40 bg-background/95 shadow-[var(--shadow-soft)] sm:h-[27rem]">
                         <div className="grid h-32 shrink-0 grid-cols-2 grid-rows-2 gap-1 bg-secondary sm:h-36">
                           {review.photos && review.photos.length > 0 ? (
-                            review.photos.map((photo) => (
-                              <img
-                                key={photo.src}
-                                src={photo.src}
-                                alt={photo.alt}
-                                loading="lazy"
-                                className="h-full w-full object-cover"
-                              />
-                            ))
+                            review.photos.slice(0, 4).map((photo, photoIndex, shown) => {
+                              // Rellena la cuadrícula 2×2 sin huecos: 1 foto ocupa todo,
+                              // 2 van lado a lado y con 3 la primera ocupa la columna izquierda.
+                              const span =
+                                shown.length === 1
+                                  ? "col-span-2 row-span-2"
+                                  : shown.length === 2 || (shown.length === 3 && photoIndex === 0)
+                                    ? "row-span-2"
+                                    : "";
+                              return (
+                                <img
+                                  key={photo.src}
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  loading="lazy"
+                                  style={photo.position ? { objectPosition: photo.position } : undefined}
+                                  className={`h-full w-full min-h-0 object-cover ${span}`}
+                                />
+                              );
+                            })
                           ) : (
                             <div className="col-span-2 row-span-2 grid place-content-center justify-items-center gap-3 text-center text-muted-foreground">
                               <Quote className="h-8 w-8 text-gold/60" aria-hidden="true" />
