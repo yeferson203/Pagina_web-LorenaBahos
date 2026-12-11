@@ -742,14 +742,33 @@ function Index() {
                           <p className="mt-1 line-clamp-3 text-xs leading-5 text-muted-foreground sm:text-sm">
                             {review.summary}
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedReview(review)}
-                            tabIndex={isActive ? 0 : -1}
-                            className="mx-auto mt-1 px-4 py-2.5 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
-                          >
-                            Leer experiencia completa
-                          </button>
+                          <div className="mt-1 flex items-center justify-center">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedReview(review)}
+                              tabIndex={isActive ? 0 : -1}
+                              className="px-3 py-2.5 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
+                            >
+                              {review.videoUrl ? "Leer experiencia" : "Leer experiencia completa"}
+                            </button>
+                            {review.videoUrl && (
+                              <>
+                                <span className="text-gold/50" aria-hidden="true">
+                                  ·
+                                </span>
+                                <a
+                                  href={review.videoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  tabIndex={isActive ? 0 : -1}
+                                  aria-label={`Ver el video de ${review.author} en TikTok`}
+                                  className="inline-flex items-center gap-1 px-3 py-2.5 text-[9px] tracking-[0.14em] uppercase text-gold transition hover:text-foreground"
+                                >
+                                  Ver video <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                              </>
+                            )}
+                          </div>
                           <p className="mt-auto pt-3 text-[9px] tracking-[0.14em] uppercase text-foreground/70">
                             {review.author}
                           </p>
@@ -827,6 +846,16 @@ function Index() {
                   <p className="mt-5 text-sm leading-7 text-muted-foreground">
                     {selectedReview.text}
                   </p>
+                  {selectedReview.videoUrl && (
+                    <a
+                      href={selectedReview.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-gold/60 px-6 py-3 text-[10px] tracking-[0.18em] uppercase text-gold transition hover:bg-gold hover:text-background"
+                    >
+                      Ver su video en TikTok <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                   <DialogClose className="mt-6 text-center text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
                     Cerrar
                   </DialogClose>
