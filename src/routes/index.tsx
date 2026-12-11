@@ -252,6 +252,18 @@ function Index() {
   const [activeExperience, setActiveExperience] = useState(0);
   const [isExperienceHovered, setIsExperienceHovered] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [photoViewer, setPhotoViewer] = useState<{ review: Review; index: number } | null>(null);
+  const viewerPhotos = photoViewer?.review.photos ?? [];
+  const viewerPhoto = photoViewer ? viewerPhotos[photoViewer.index] : undefined;
+  const moveViewerPhoto = (direction: number) =>
+    setPhotoViewer((current) =>
+      current
+        ? {
+            ...current,
+            index: (current.index + direction + viewerPhotos.length) % viewerPhotos.length,
+          }
+        : current,
+    );
   const experienceTouchStartX = useRef<number | null>(null);
   const activeExperienceIndex = REVIEWS.length > 0 ? activeExperience % REVIEWS.length : 0;
 
@@ -269,6 +281,8 @@ function Index() {
     if (
       REVIEWS.length < 2 ||
       isExperienceHovered ||
+      selectedReview !== null ||
+      photoViewer !== null ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
@@ -280,7 +294,7 @@ function Index() {
       }
     }, 6000);
     return () => window.clearInterval(interval);
-  }, [isExperienceHovered]);
+  }, [isExperienceHovered, selectedReview, photoViewer]);
 
   const moveExperience = (direction: -1 | 1) => {
     if (REVIEWS.length < 2) {
@@ -715,14 +729,22 @@ function Index() {
                                     ? "row-span-2"
                                     : "";
                               return (
-                                <img
+                                <button
                                   key={photo.src}
-                                  src={photo.src}
-                                  alt={photo.alt}
-                                  loading="lazy"
-                                  style={photo.position ? { objectPosition: photo.position } : undefined}
-                                  className={`h-full w-full min-h-0 object-cover ${span}`}
-                                />
+                                  type="button"
+                                  onClick={() => setPhotoViewer({ review, index: photoIndex })}
+                                  tabIndex={isActive ? 0 : -1}
+                                  aria-label={`Ver foto completa: ${photo.alt}`}
+                                  className={`group relative min-h-0 cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold ${span}`}
+                                >
+                                  <img
+                                    src={photo.src}
+                                    alt=""
+                                    loading="lazy"
+                                    style={photo.position ? { objectPosition: photo.position } : undefined}
+                                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                  />
+                                </button>
                               );
                             })
                           ) : (
@@ -857,6 +879,63 @@ function Index() {
                     </a>
                   )}
                   <DialogClose className="mt-6 text-center text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
+                    Cerrar
+                  </DialogClose>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={photoViewer !== null}
+            onOpenChange={(open) => {
+              if (!open) setPhotoViewer(null);
+            }}
+          >
+            <DialogContent
+              className="w-[calc(100%-1.5rem)] max-w-3xl gap-3 rounded-[1.5rem] border border-gold/25 bg-background p-3 pt-12 sm:p-5 sm:pt-14"
+              onKeyDown={(event) => {
+                if (viewerPhotos.length < 2) return;
+                if (event.key === "ArrowLeft") moveViewerPhoto(-1);
+                if (event.key === "ArrowRight") moveViewerPhoto(1);
+              }}
+            >
+              {photoViewer && viewerPhoto && (
+                <>
+                  <DialogTitle className="absolute left-5 top-4 text-[10px] font-normal tracking-[0.2em] uppercase text-gold sm:left-6 sm:top-5">
+                    Experiencia de {photoViewer.review.author}
+                    {viewerPhotos.length > 1 &&
+                      ` · ${photoViewer.index + 1} / ${viewerPhotos.length}`}
+                  </DialogTitle>
+                  <DialogDescription className="sr-only">{viewerPhoto.alt}</DialogDescription>
+                  <div className="relative grid place-items-center overflow-hidden rounded-2xl bg-secondary">
+                    <img
+                      src={viewerPhoto.src}
+                      alt={viewerPhoto.alt}
+                      className="max-h-[75svh] w-auto max-w-full object-contain"
+                    />
+                    {viewerPhotos.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Foto anterior"
+                          onClick={() => moveViewerPhoto(-1)}
+                          className="absolute left-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow transition hover:text-gold"
+                        >
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Foto siguiente"
+                          onClick={() => moveViewerPhoto(1)}
+                          className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow transition hover:text-gold"
+                        >
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <DialogClose className="mx-auto px-4 py-2 text-[10px] tracking-[0.14em] uppercase text-muted-foreground transition hover:text-foreground">
                     Cerrar
                   </DialogClose>
                 </>

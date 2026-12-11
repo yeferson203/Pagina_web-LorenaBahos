@@ -1,6 +1,4 @@
 import lesdyPhoto1 from "@/assets/lesdy-experience-1.jpg";
-import lesdyPhoto2 from "@/assets/lesdy-experience-2.jpg";
-import lesdyPhoto3 from "@/assets/lesdy-experience-3.jpg";
 import lesdyPhoto4 from "@/assets/lesdy-experience-4.jpg";
 import lizettePhoto1 from "@/assets/lizette-experience-1.jpg";
 import lizettePhoto2 from "@/assets/lizette-experience-2.jpg";
@@ -28,22 +26,17 @@ export const REVIEWS: Review[] = [
     summary:
       "Durante años probé cremas y tratamientos sin ver cambios. En el Centro de Belleza Integral de Lorena recibí atención profesional y hoy me siento feliz de ver mi rostro más iluminado.",
     text: "Por muchos años tuve manchas. Utilicé cremas y tratamientos, pero seguían ahí. Un día llegué al lugar indicado: el Centro de Belleza Integral de Lorena Bahos. Gracias a su profesionalismo y atención, pude volver a ver mi rostro sin manchas, iluminado, y a quererme cada día más.",
+    videoUrl: "https://www.tiktok.com/@lorenabahos.skin/video/7605742478586563847",
     photos: [
       {
         src: lesdyPhoto1,
-        alt: "Manchas en la piel del rostro de Lesdy, fotografía de su experiencia",
-      },
-      {
-        src: lesdyPhoto2,
-        alt: "Detalle de las manchas faciales de Lesdy, fotografía de su experiencia",
-      },
-      {
-        src: lesdyPhoto3,
-        alt: "Manchas faciales de Lesdy vistas desde otro ángulo",
+        alt: "Lesdy antes del tratamiento, con manchas de melasma en la mejilla",
+        position: "40% center",
       },
       {
         src: lesdyPhoto4,
-        alt: "Retrato de Lesdy, clienta que comparte su experiencia",
+        alt: "Lesdy después del tratamiento, con el rostro más uniforme",
+        position: "60% 30%",
       },
     ],
   },
